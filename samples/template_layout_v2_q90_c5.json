@@ -1,0 +1,4065 @@
+{
+  "schema_version": 1,
+  "layout_id": "omr-a4-v2-q90-c5",
+  "layout_version": 2,
+  "page": {
+    "width_mm": 210.0,
+    "height_mm": 297.0,
+    "orientation": "portrait"
+  },
+  "title": "Avaliação",
+  "markers": [
+    {
+      "marker_id": 0,
+      "x_mm": 13.0,
+      "y_mm": 13.0,
+      "size_mm": 12.0,
+      "quiet_zone_mm": 3.0
+    },
+    {
+      "marker_id": 1,
+      "x_mm": 185.0,
+      "y_mm": 13.0,
+      "size_mm": 12.0,
+      "quiet_zone_mm": 3.0
+    },
+    {
+      "marker_id": 2,
+      "x_mm": 185.0,
+      "y_mm": 272.0,
+      "size_mm": 12.0,
+      "quiet_zone_mm": 3.0
+    },
+    {
+      "marker_id": 3,
+      "x_mm": 13.0,
+      "y_mm": 272.0,
+      "size_mm": 12.0,
+      "quiet_zone_mm": 3.0
+    }
+  ],
+  "qr": {
+    "x_mm": 166.0,
+    "y_mm": 57.0,
+    "size_mm": 20.0,
+    "payload": {
+      "type": "template",
+      "layout_id": "omr-a4-v2-q90-c5"
+    }
+  },
+  "header": {
+    "student_fields": [
+      {
+        "label": "Nome",
+        "label_x_mm": 20.0,
+        "label_y_mm": 35.0,
+        "line_x_mm": 42.0,
+        "line_end_x_mm": 188.0
+      },
+      {
+        "label": "Série",
+        "label_x_mm": 20.0,
+        "label_y_mm": 46.0,
+        "line_x_mm": 34.0,
+        "line_end_x_mm": 68.0
+      },
+      {
+        "label": "Turma",
+        "label_x_mm": 74.0,
+        "label_y_mm": 46.0,
+        "line_x_mm": 91.0,
+        "line_end_x_mm": 126.0
+      },
+      {
+        "label": "Data",
+        "label_x_mm": 132.0,
+        "label_y_mm": 46.0,
+        "line_x_mm": 146.0,
+        "line_end_x_mm": 188.0
+      }
+    ],
+    "attendance_label": {
+      "text": "Número da chamada",
+      "x_mm": 20.0,
+      "y_mm": 58.0
+    },
+    "attendance_row_labels": [
+      {
+        "text": "Dezena",
+        "x_mm": 20.0,
+        "y_mm": 67.0
+      },
+      {
+        "text": "Unidade",
+        "x_mm": 20.0,
+        "y_mm": 78.5
+      }
+    ],
+    "attendance_digit_label_offset_mm": 3.5,
+    "attendance_bubbles": [
+      {
+        "position": 1,
+        "digit": 0,
+        "cx_mm": 44.0,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 1,
+        "cx_mm": 49.6,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 2,
+        "cx_mm": 55.2,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 3,
+        "cx_mm": 60.8,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 4,
+        "cx_mm": 66.4,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 5,
+        "cx_mm": 72.0,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 6,
+        "cx_mm": 77.6,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 7,
+        "cx_mm": 83.2,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 8,
+        "cx_mm": 88.8,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 1,
+        "digit": 9,
+        "cx_mm": 94.4,
+        "cy_mm": 65.0,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 0,
+        "cx_mm": 44.0,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 1,
+        "cx_mm": 49.6,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 2,
+        "cx_mm": 55.2,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 3,
+        "cx_mm": 60.8,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 4,
+        "cx_mm": 66.4,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 5,
+        "cx_mm": 72.0,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 6,
+        "cx_mm": 77.6,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 7,
+        "cx_mm": 83.2,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 8,
+        "cx_mm": 88.8,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      },
+      {
+        "position": 2,
+        "digit": 9,
+        "cx_mm": 94.4,
+        "cy_mm": 76.5,
+        "diameter_mm": 4.2
+      }
+    ]
+  },
+  "instructions": {
+    "text": "Preencha completamente uma bolha por questão.",
+    "x_mm": 20.0,
+    "y_mm": 107.0,
+    "example_label": "Exemplo:",
+    "example_label_x_mm": 88.0,
+    "correct_cx_mm": 121.0,
+    "incorrect_cx_mm": 164.0,
+    "example_cy_mm": 106.3
+  },
+  "questions": [
+    {
+      "number": 1,
+      "label_x_mm": 11.5,
+      "label_y_mm": 119.0,
+      "bubbles": [
+        {
+          "question": 1,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 1,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 1,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 1,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 1,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "label_x_mm": 49.5,
+      "label_y_mm": 119.0,
+      "bubbles": [
+        {
+          "question": 2,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 2,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 2,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 2,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 2,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "label_x_mm": 87.5,
+      "label_y_mm": 119.0,
+      "bubbles": [
+        {
+          "question": 3,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 3,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 3,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 3,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 3,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "label_x_mm": 125.5,
+      "label_y_mm": 119.0,
+      "bubbles": [
+        {
+          "question": 4,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 4,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 4,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 4,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 4,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "label_x_mm": 163.5,
+      "label_y_mm": 119.0,
+      "bubbles": [
+        {
+          "question": 5,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 5,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 5,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 5,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 5,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 119.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "label_x_mm": 11.5,
+      "label_y_mm": 127.647,
+      "bubbles": [
+        {
+          "question": 6,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 6,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 6,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 6,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 6,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "label_x_mm": 49.5,
+      "label_y_mm": 127.647,
+      "bubbles": [
+        {
+          "question": 7,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 7,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 7,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 7,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 7,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "label_x_mm": 87.5,
+      "label_y_mm": 127.647,
+      "bubbles": [
+        {
+          "question": 8,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 8,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 8,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 8,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 8,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "label_x_mm": 125.5,
+      "label_y_mm": 127.647,
+      "bubbles": [
+        {
+          "question": 9,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 9,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 9,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 9,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 9,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "label_x_mm": 163.5,
+      "label_y_mm": 127.647,
+      "bubbles": [
+        {
+          "question": 10,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 10,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 10,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 10,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 10,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 127.647,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "label_x_mm": 11.5,
+      "label_y_mm": 136.294,
+      "bubbles": [
+        {
+          "question": 11,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 11,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 11,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 11,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 11,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "label_x_mm": 49.5,
+      "label_y_mm": 136.294,
+      "bubbles": [
+        {
+          "question": 12,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 12,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 12,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 12,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 12,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "label_x_mm": 87.5,
+      "label_y_mm": 136.294,
+      "bubbles": [
+        {
+          "question": 13,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 13,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 13,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 13,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 13,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "label_x_mm": 125.5,
+      "label_y_mm": 136.294,
+      "bubbles": [
+        {
+          "question": 14,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 14,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 14,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 14,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 14,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "label_x_mm": 163.5,
+      "label_y_mm": 136.294,
+      "bubbles": [
+        {
+          "question": 15,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 15,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 15,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 15,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 15,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 136.294,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "label_x_mm": 11.5,
+      "label_y_mm": 144.941,
+      "bubbles": [
+        {
+          "question": 16,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 16,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 16,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 16,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 16,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "label_x_mm": 49.5,
+      "label_y_mm": 144.941,
+      "bubbles": [
+        {
+          "question": 17,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 17,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 17,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 17,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 17,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "label_x_mm": 87.5,
+      "label_y_mm": 144.941,
+      "bubbles": [
+        {
+          "question": 18,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 18,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 18,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 18,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 18,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "label_x_mm": 125.5,
+      "label_y_mm": 144.941,
+      "bubbles": [
+        {
+          "question": 19,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 19,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 19,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 19,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 19,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "label_x_mm": 163.5,
+      "label_y_mm": 144.941,
+      "bubbles": [
+        {
+          "question": 20,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 20,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 20,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 20,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 20,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 144.941,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "label_x_mm": 11.5,
+      "label_y_mm": 153.588,
+      "bubbles": [
+        {
+          "question": 21,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 21,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 21,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 21,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 21,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "label_x_mm": 49.5,
+      "label_y_mm": 153.588,
+      "bubbles": [
+        {
+          "question": 22,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 22,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 22,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 22,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 22,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "label_x_mm": 87.5,
+      "label_y_mm": 153.588,
+      "bubbles": [
+        {
+          "question": 23,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 23,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 23,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 23,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 23,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "label_x_mm": 125.5,
+      "label_y_mm": 153.588,
+      "bubbles": [
+        {
+          "question": 24,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 24,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 24,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 24,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 24,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "label_x_mm": 163.5,
+      "label_y_mm": 153.588,
+      "bubbles": [
+        {
+          "question": 25,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 25,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 25,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 25,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 25,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 153.588,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "label_x_mm": 11.5,
+      "label_y_mm": 162.235,
+      "bubbles": [
+        {
+          "question": 26,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 26,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 26,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 26,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 26,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "label_x_mm": 49.5,
+      "label_y_mm": 162.235,
+      "bubbles": [
+        {
+          "question": 27,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 27,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 27,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 27,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 27,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "label_x_mm": 87.5,
+      "label_y_mm": 162.235,
+      "bubbles": [
+        {
+          "question": 28,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 28,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 28,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 28,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 28,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "label_x_mm": 125.5,
+      "label_y_mm": 162.235,
+      "bubbles": [
+        {
+          "question": 29,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 29,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 29,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 29,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 29,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "label_x_mm": 163.5,
+      "label_y_mm": 162.235,
+      "bubbles": [
+        {
+          "question": 30,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 30,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 30,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 30,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 30,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 162.235,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "label_x_mm": 11.5,
+      "label_y_mm": 170.882,
+      "bubbles": [
+        {
+          "question": 31,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 31,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 31,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 31,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 31,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "label_x_mm": 49.5,
+      "label_y_mm": 170.882,
+      "bubbles": [
+        {
+          "question": 32,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 32,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 32,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 32,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 32,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "label_x_mm": 87.5,
+      "label_y_mm": 170.882,
+      "bubbles": [
+        {
+          "question": 33,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 33,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 33,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 33,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 33,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "label_x_mm": 125.5,
+      "label_y_mm": 170.882,
+      "bubbles": [
+        {
+          "question": 34,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 34,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 34,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 34,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 34,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "label_x_mm": 163.5,
+      "label_y_mm": 170.882,
+      "bubbles": [
+        {
+          "question": 35,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 35,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 35,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 35,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 35,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 170.882,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "label_x_mm": 11.5,
+      "label_y_mm": 179.529,
+      "bubbles": [
+        {
+          "question": 36,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 36,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 36,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 36,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 36,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "label_x_mm": 49.5,
+      "label_y_mm": 179.529,
+      "bubbles": [
+        {
+          "question": 37,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 37,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 37,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 37,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 37,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "label_x_mm": 87.5,
+      "label_y_mm": 179.529,
+      "bubbles": [
+        {
+          "question": 38,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 38,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 38,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 38,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 38,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "label_x_mm": 125.5,
+      "label_y_mm": 179.529,
+      "bubbles": [
+        {
+          "question": 39,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 39,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 39,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 39,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 39,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "label_x_mm": 163.5,
+      "label_y_mm": 179.529,
+      "bubbles": [
+        {
+          "question": 40,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 40,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 40,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 40,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 40,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 179.529,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 41,
+      "label_x_mm": 11.5,
+      "label_y_mm": 188.176,
+      "bubbles": [
+        {
+          "question": 41,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 41,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 41,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 41,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 41,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "label_x_mm": 49.5,
+      "label_y_mm": 188.176,
+      "bubbles": [
+        {
+          "question": 42,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 42,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 42,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 42,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 42,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 43,
+      "label_x_mm": 87.5,
+      "label_y_mm": 188.176,
+      "bubbles": [
+        {
+          "question": 43,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 43,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 43,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 43,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 43,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 44,
+      "label_x_mm": 125.5,
+      "label_y_mm": 188.176,
+      "bubbles": [
+        {
+          "question": 44,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 44,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 44,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 44,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 44,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 45,
+      "label_x_mm": 163.5,
+      "label_y_mm": 188.176,
+      "bubbles": [
+        {
+          "question": 45,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 45,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 45,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 45,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 45,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 188.176,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 46,
+      "label_x_mm": 11.5,
+      "label_y_mm": 196.824,
+      "bubbles": [
+        {
+          "question": 46,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 46,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 46,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 46,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 46,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 47,
+      "label_x_mm": 49.5,
+      "label_y_mm": 196.824,
+      "bubbles": [
+        {
+          "question": 47,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 47,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 47,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 47,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 47,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 48,
+      "label_x_mm": 87.5,
+      "label_y_mm": 196.824,
+      "bubbles": [
+        {
+          "question": 48,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 48,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 48,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 48,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 48,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 49,
+      "label_x_mm": 125.5,
+      "label_y_mm": 196.824,
+      "bubbles": [
+        {
+          "question": 49,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 49,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 49,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 49,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 49,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 50,
+      "label_x_mm": 163.5,
+      "label_y_mm": 196.824,
+      "bubbles": [
+        {
+          "question": 50,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 50,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 50,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 50,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 50,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 196.824,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 51,
+      "label_x_mm": 11.5,
+      "label_y_mm": 205.471,
+      "bubbles": [
+        {
+          "question": 51,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 51,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 51,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 51,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 51,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 52,
+      "label_x_mm": 49.5,
+      "label_y_mm": 205.471,
+      "bubbles": [
+        {
+          "question": 52,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 52,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 52,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 52,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 52,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 53,
+      "label_x_mm": 87.5,
+      "label_y_mm": 205.471,
+      "bubbles": [
+        {
+          "question": 53,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 53,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 53,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 53,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 53,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 54,
+      "label_x_mm": 125.5,
+      "label_y_mm": 205.471,
+      "bubbles": [
+        {
+          "question": 54,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 54,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 54,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 54,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 54,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 55,
+      "label_x_mm": 163.5,
+      "label_y_mm": 205.471,
+      "bubbles": [
+        {
+          "question": 55,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 55,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 55,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 55,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 55,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 205.471,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 56,
+      "label_x_mm": 11.5,
+      "label_y_mm": 214.118,
+      "bubbles": [
+        {
+          "question": 56,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 56,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 56,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 56,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 56,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 57,
+      "label_x_mm": 49.5,
+      "label_y_mm": 214.118,
+      "bubbles": [
+        {
+          "question": 57,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 57,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 57,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 57,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 57,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 58,
+      "label_x_mm": 87.5,
+      "label_y_mm": 214.118,
+      "bubbles": [
+        {
+          "question": 58,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 58,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 58,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 58,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 58,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 59,
+      "label_x_mm": 125.5,
+      "label_y_mm": 214.118,
+      "bubbles": [
+        {
+          "question": 59,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 59,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 59,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 59,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 59,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 60,
+      "label_x_mm": 163.5,
+      "label_y_mm": 214.118,
+      "bubbles": [
+        {
+          "question": 60,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 60,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 60,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 60,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 60,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 214.118,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 61,
+      "label_x_mm": 11.5,
+      "label_y_mm": 222.765,
+      "bubbles": [
+        {
+          "question": 61,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 61,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 61,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 61,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 61,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 62,
+      "label_x_mm": 49.5,
+      "label_y_mm": 222.765,
+      "bubbles": [
+        {
+          "question": 62,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 62,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 62,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 62,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 62,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 63,
+      "label_x_mm": 87.5,
+      "label_y_mm": 222.765,
+      "bubbles": [
+        {
+          "question": 63,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 63,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 63,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 63,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 63,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 64,
+      "label_x_mm": 125.5,
+      "label_y_mm": 222.765,
+      "bubbles": [
+        {
+          "question": 64,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 64,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 64,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 64,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 64,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 65,
+      "label_x_mm": 163.5,
+      "label_y_mm": 222.765,
+      "bubbles": [
+        {
+          "question": 65,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 65,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 65,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 65,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 65,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 222.765,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 66,
+      "label_x_mm": 11.5,
+      "label_y_mm": 231.412,
+      "bubbles": [
+        {
+          "question": 66,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 66,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 66,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 66,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 66,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 67,
+      "label_x_mm": 49.5,
+      "label_y_mm": 231.412,
+      "bubbles": [
+        {
+          "question": 67,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 67,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 67,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 67,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 67,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 68,
+      "label_x_mm": 87.5,
+      "label_y_mm": 231.412,
+      "bubbles": [
+        {
+          "question": 68,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 68,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 68,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 68,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 68,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 69,
+      "label_x_mm": 125.5,
+      "label_y_mm": 231.412,
+      "bubbles": [
+        {
+          "question": 69,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 69,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 69,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 69,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 69,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 70,
+      "label_x_mm": 163.5,
+      "label_y_mm": 231.412,
+      "bubbles": [
+        {
+          "question": 70,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 70,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 70,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 70,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 70,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 231.412,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 71,
+      "label_x_mm": 11.5,
+      "label_y_mm": 240.059,
+      "bubbles": [
+        {
+          "question": 71,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 71,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 71,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 71,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 71,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 72,
+      "label_x_mm": 49.5,
+      "label_y_mm": 240.059,
+      "bubbles": [
+        {
+          "question": 72,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 72,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 72,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 72,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 72,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 73,
+      "label_x_mm": 87.5,
+      "label_y_mm": 240.059,
+      "bubbles": [
+        {
+          "question": 73,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 73,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 73,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 73,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 73,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 74,
+      "label_x_mm": 125.5,
+      "label_y_mm": 240.059,
+      "bubbles": [
+        {
+          "question": 74,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 74,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 74,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 74,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 74,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 75,
+      "label_x_mm": 163.5,
+      "label_y_mm": 240.059,
+      "bubbles": [
+        {
+          "question": 75,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 75,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 75,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 75,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 75,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 240.059,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 76,
+      "label_x_mm": 11.5,
+      "label_y_mm": 248.706,
+      "bubbles": [
+        {
+          "question": 76,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 76,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 76,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 76,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 76,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 77,
+      "label_x_mm": 49.5,
+      "label_y_mm": 248.706,
+      "bubbles": [
+        {
+          "question": 77,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 77,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 77,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 77,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 77,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 78,
+      "label_x_mm": 87.5,
+      "label_y_mm": 248.706,
+      "bubbles": [
+        {
+          "question": 78,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 78,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 78,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 78,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 78,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 79,
+      "label_x_mm": 125.5,
+      "label_y_mm": 248.706,
+      "bubbles": [
+        {
+          "question": 79,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 79,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 79,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 79,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 79,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 80,
+      "label_x_mm": 163.5,
+      "label_y_mm": 248.706,
+      "bubbles": [
+        {
+          "question": 80,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 80,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 80,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 80,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 80,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 248.706,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 81,
+      "label_x_mm": 11.5,
+      "label_y_mm": 257.353,
+      "bubbles": [
+        {
+          "question": 81,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 81,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 81,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 81,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 81,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 82,
+      "label_x_mm": 49.5,
+      "label_y_mm": 257.353,
+      "bubbles": [
+        {
+          "question": 82,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 82,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 82,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 82,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 82,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 83,
+      "label_x_mm": 87.5,
+      "label_y_mm": 257.353,
+      "bubbles": [
+        {
+          "question": 83,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 83,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 83,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 83,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 83,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 84,
+      "label_x_mm": 125.5,
+      "label_y_mm": 257.353,
+      "bubbles": [
+        {
+          "question": 84,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 84,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 84,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 84,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 84,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 85,
+      "label_x_mm": 163.5,
+      "label_y_mm": 257.353,
+      "bubbles": [
+        {
+          "question": 85,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 85,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 85,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 85,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 85,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 257.353,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 86,
+      "label_x_mm": 11.5,
+      "label_y_mm": 266.0,
+      "bubbles": [
+        {
+          "question": 86,
+          "choice": "A",
+          "cx_mm": 22.0,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 86,
+          "choice": "B",
+          "cx_mm": 27.6,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 86,
+          "choice": "C",
+          "cx_mm": 33.2,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 86,
+          "choice": "D",
+          "cx_mm": 38.8,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 86,
+          "choice": "E",
+          "cx_mm": 44.4,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 87,
+      "label_x_mm": 49.5,
+      "label_y_mm": 266.0,
+      "bubbles": [
+        {
+          "question": 87,
+          "choice": "A",
+          "cx_mm": 60.0,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 87,
+          "choice": "B",
+          "cx_mm": 65.6,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 87,
+          "choice": "C",
+          "cx_mm": 71.2,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 87,
+          "choice": "D",
+          "cx_mm": 76.8,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 87,
+          "choice": "E",
+          "cx_mm": 82.4,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 88,
+      "label_x_mm": 87.5,
+      "label_y_mm": 266.0,
+      "bubbles": [
+        {
+          "question": 88,
+          "choice": "A",
+          "cx_mm": 98.0,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 88,
+          "choice": "B",
+          "cx_mm": 103.6,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 88,
+          "choice": "C",
+          "cx_mm": 109.2,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 88,
+          "choice": "D",
+          "cx_mm": 114.8,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 88,
+          "choice": "E",
+          "cx_mm": 120.4,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 89,
+      "label_x_mm": 125.5,
+      "label_y_mm": 266.0,
+      "bubbles": [
+        {
+          "question": 89,
+          "choice": "A",
+          "cx_mm": 136.0,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 89,
+          "choice": "B",
+          "cx_mm": 141.6,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 89,
+          "choice": "C",
+          "cx_mm": 147.2,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 89,
+          "choice": "D",
+          "cx_mm": 152.8,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 89,
+          "choice": "E",
+          "cx_mm": 158.4,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    },
+    {
+      "number": 90,
+      "label_x_mm": 163.5,
+      "label_y_mm": 266.0,
+      "bubbles": [
+        {
+          "question": 90,
+          "choice": "A",
+          "cx_mm": 174.0,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 90,
+          "choice": "B",
+          "cx_mm": 179.6,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 90,
+          "choice": "C",
+          "cx_mm": 185.2,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 90,
+          "choice": "D",
+          "cx_mm": 190.8,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        },
+        {
+          "question": 90,
+          "choice": "E",
+          "cx_mm": 196.4,
+          "cy_mm": 266.0,
+          "diameter_mm": 4.2
+        }
+      ]
+    }
+  ],
+  "print_scale": "100%",
+  "print_profiles": [
+    {
+      "paper_size": "A4",
+      "scale": 1.0,
+      "width_mm": 210.0,
+      "height_mm": 297.0,
+      "bubble_diameter_mm": 4.2
+    },
+    {
+      "paper_size": "A5",
+      "scale": 0.70710678,
+      "width_mm": 148.492,
+      "height_mm": 210.011,
+      "bubble_diameter_mm": 2.97
+    },
+    {
+      "paper_size": "A6",
+      "scale": 0.5,
+      "width_mm": 105.0,
+      "height_mm": 148.5,
+      "bubble_diameter_mm": 2.1
+    },
+    {
+      "paper_size": "A7",
+      "scale": 0.35355339,
+      "width_mm": 74.246,
+      "height_mm": 105.005,
+      "bubble_diameter_mm": 1.485
+    }
+  ]
+}

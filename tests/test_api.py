@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+import asyncio
+from io import BytesIO
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+import cv2
+import httpx2
+
+from omr_api.app import create_app
+from omr_core.layout import create_layout
+from omr_core.render import render_pdf
+from omr_core.synthetic import render_synthetic
+
+
+class ApiTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.root = Path(self.tempdir.name)
+        self.app = create_app(database_path=self.root / "api.sqlite3", api_key="test-key")
+        self.headers = {"X-API-Key": "test-key"}
+
+    def tearDown(self) -> None:
+        self.tempdir.cleanup()
+
+    def request(self, method: str, url: str, **kwargs: object) -> httpx2.Response:
+        async def send() -> httpx2.Response:
+            transport = httpx2.ASGITransport(app=self.app)
+            async with httpx2.AsyncClient(transport=transport, base_url="http://testserver") as client:
+                return await client.request(method, url, **kwargs)
+
+        return asyncio.run(send())
+
+    def create_class(self) -> str:
+        response = self.request(
+            "POST",
+            "/v1/classes",
+            headers=self.headers,
+            json={"name": "7A", "students": [{"name": "Aluno Exemplo", "series": "7º", "call_number": 42}]},
+        )
+        self.assertEqual(response.status_code, 201)
+        return response.json()["id"]
+
+    def create_exam(self) -> str:
+        response = self.request(
+            "POST",
+            "/v1/exams",
+            headers=self.headers,
+            json={"title": "Avaliação", "questions": 3, "choices": 5, "answer_key": ["B", "D", None]},
+        )
+        self.assertEqual(response.status_code, 201)
+        return response.json()["id"]
+
+    def make_scan(self) -> bytes:
+        layout = create_layout(question_count=3, choice_count=5, title="Avaliação")
+        template_path = self.root / "template.pdf"
+        render_pdf(layout, template_path)
+        image = render_synthetic(layout, {1: "B", 2: "D"}, attendance=42, template_pdf=template_path)
+        success, encoded = cv2.imencode(".png", image)
+        self.assertTrue(success)
+        return encoded.tobytes()
+
+    def test_auth_class_exam_and_template(self) -> None:
+        self.assertEqual(self.request("GET", "/v1/health").status_code, 200)
+        denied = self.request("GET", "/v1/exams")
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(denied.json()["error"]["code"], "invalid_api_key")
+
+        class_id = self.create_class()
+        exam_id = self.create_exam()
+        students = self.request("GET", f"/v1/classes/{class_id}/students", headers=self.headers)
+        self.assertEqual(students.json()[0]["call_number"], 42)
+
+        pdf = self.request("GET", f"/v1/exams/{exam_id}/template?format=pdf&print_size=A7", headers=self.headers)
+        self.assertEqual(pdf.status_code, 200)
+        self.assertEqual(pdf.headers["content-type"], "application/pdf")
+        png = self.request("GET", f"/v1/exams/{exam_id}/template?format=png", headers=self.headers)
+        self.assertEqual(png.status_code, 200)
+        self.assertEqual(png.headers["content-type"], "image/png")
+
+    def test_scan_is_review_only_until_human_confirms(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        image_data = self.make_scan()
+        response = self.request(
+            "POST",
+            "/v1/scans",
+            headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        initial = response.json()
+        self.assertEqual(initial["status"], "needs_review")
+        self.assertIsNone(initial["score"]["value"])
+        self.assertEqual(initial["attendance"]["value"], 42)
+        overlay = self.request("GET", initial["overlay_url"], headers=self.headers)
+        self.assertEqual(overlay.status_code, 200)
+        self.assertEqual(overlay.headers["content-type"], "image/png")
+
+        duplicate = self.request(
+            "POST",
+            "/v1/scans",
+            headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(duplicate.json()["error"]["code"], "duplicate_scan")
+
+        student_id = initial["student"]["id"]
+        reviewed = self.request(
+            "PATCH",
+            f"/v1/scans/{initial['id']}",
+            headers=self.headers,
+            json={"student_id": student_id, "answers": {"1": "B", "2": "D", "3": None}, "model_confirmed": True},
+        )
+        self.assertEqual(reviewed.status_code, 200)
+        self.assertEqual(reviewed.json()["status"], "reviewed")
+        self.assertEqual(reviewed.json()["score"], {"value": 3.0, "max": 3.0, "provisional": False})
+
+        fetched = self.request("GET", f"/v1/scans/{initial['id']}", headers=self.headers).json()
+        self.assertEqual(fetched["answers"][0]["choice"], "B")
+
+    def test_invalid_upload_has_standard_error(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        response = self.request(
+            "POST",
+            "/v1/scans",
+            headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files={"file": ("not-image.txt", b"not an image", "text/plain")},
+        )
+        self.assertEqual(response.status_code, 415)
+        self.assertEqual(response.json()["error"]["code"], "invalid_image")
+
+    def test_manual_review_can_be_completed_with_ambiguous_answer(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        created = self.request(
+            "POST", "/v1/scans", headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files={"file": ("scan.png", self.make_scan(), "image/png")},
+        ).json()
+        reviewed = self.request(
+            "PATCH", f"/v1/scans/{created['id']}", headers=self.headers,
+            json={"student_id": created["student"]["id"], "answers": {"1": "MULTIPLE", "2": "D", "3": None}, "model_confirmed": True, "complete_with_ambiguous": True},
+        )
+        self.assertEqual(reviewed.status_code, 200, reviewed.text)
+        self.assertEqual(reviewed.json()["status"], "reviewed")
+        self.assertEqual(reviewed.json()["score"]["value"], 2.0)
+        results = self.request("GET", f"/v1/exams/{exam_id}/results?format=json", headers=self.headers).json()
+        self.assertEqual(results["results"][0]["status"], "reviewed")
+
+    def test_phone_pairing_preflight_and_scan_results(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        created = self.request(
+            "POST",
+            "/v1/pairings",
+            headers=self.headers,
+            json={"exam_id": exam_id, "class_id": class_id, "base_url": "https://gabarito.local:8000"},
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        pairing = created.json()
+        self.assertTrue(pairing["qr_data_url"].startswith("data:image/png;base64,"))
+        token = parse_qs(urlsplit(pairing["join_url"]).query)["pair_token"][0]
+        home = self.request("GET", f"/?pair_token={token}")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn(token, str(home.url))
+        self.assertIn("feedback-respostas-20261223-12", home.text)
+        self.assertIn("no-store", home.headers["cache-control"])
+        image_data = self.make_scan()
+        preflight = self.request(
+            "POST",
+            f"/v1/pairings/join/{token}/preflight",
+            files={"file": ("preview.png", image_data, "image/png")},
+        )
+        self.assertEqual(preflight.status_code, 200, preflight.text)
+        self.assertTrue(preflight.json()["all_markers_visible"])
+        submitted = self.request(
+            "POST",
+            f"/v1/pairings/join/{token}/scans",
+            files={"file": ("capture.png", image_data, "image/png")},
+        )
+        self.assertEqual(submitted.status_code, 201, submitted.text)
+        desktop = self.request("GET", f"/v1/pairings/{pairing['id']}", headers=self.headers)
+        self.assertEqual(desktop.status_code, 200)
+        self.assertEqual(len(desktop.json()["scans"]), 1)
+
+    def test_roster_batch_creates_multipage_pdf_and_numbered_sheets(self) -> None:
+        created_class = self.request(
+            "POST",
+            "/v1/classes",
+            headers=self.headers,
+            json={
+                "name": "7A",
+                "students": [
+                    {"name": "Ana Silva", "series": "7º", "call_number": 1},
+                    {"name": "João Lima", "series": "7º", "call_number": 2},
+                ],
+            },
+        )
+        self.assertEqual(created_class.status_code, 201)
+        exam_id = self.create_exam()
+        roster = "nome,serie,turma,numero_chamada,matricula\nAna Silva,7º,7A,1,A1\nJoão Lima,7º,7A,2,J2\n".encode()
+        queued = self.request(
+            "POST",
+            f"/v1/exams/{exam_id}/sheets/batch",
+            headers=self.headers,
+            data={"output_format": "pdf"},
+            files={"file": ("lista.csv", roster, "text/csv")},
+        )
+        self.assertEqual(queued.status_code, 202, queued.text)
+        job_id = queued.json()["job_id"]
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            job = self.request("GET", f"/v1/jobs/{job_id}", headers=self.headers).json()
+            if job["status"] in {"complete", "failed"}:
+                break
+            time.sleep(0.02)
+        self.assertEqual(job["status"], "complete", job)
+        self.assertEqual(job["progress"], 2)
+        self.assertEqual([item["state"] for item in job["report"]], ["generated", "generated"])
+        download = self.request("GET", f"/v1/jobs/{job_id}/download", headers=self.headers)
+        self.assertEqual(download.status_code, 200)
+        import pypdfium2 as pdfium
+
+        pdf_path = self.root / "roster-result.pdf"
+        pdf_path.write_bytes(download.content)
+        document = pdfium.PdfDocument(str(pdf_path))
+        self.assertEqual(len(document), 2)
+        document.close()
+
+    def test_roster_batch_uses_registered_class_without_spreadsheet(self) -> None:
+        created_class = self.request(
+            "POST", "/v1/classes", headers=self.headers,
+            json={"name": "7A", "students": [
+                {"name": "Ana Silva", "series": "7º", "call_number": 1},
+                {"name": "João Lima", "series": "7º", "call_number": 2},
+            ]},
+        )
+        self.assertEqual(created_class.status_code, 201)
+        exam_id = self.create_exam()
+        queued = self.request(
+            "POST", f"/v1/exams/{exam_id}/sheets/batch", headers=self.headers,
+            data={"class_id": created_class.json()["id"], "output_format": "pdf"},
+        )
+        self.assertEqual(queued.status_code, 202, queued.text)
+        job_id = queued.json()["job_id"]
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            job = self.request("GET", f"/v1/jobs/{job_id}", headers=self.headers).json()
+            if job["status"] in {"complete", "failed"}:
+                break
+            time.sleep(0.02)
+        self.assertEqual(job["status"], "complete", job)
+        self.assertEqual(job["progress"], 2)
+
+    def test_scan_batch_keeps_success_when_another_file_is_invalid(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        image_data = self.make_scan()
+        queued = self.request(
+            "POST",
+            "/v1/scans",
+            headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files=[
+                ("files", ("scan.png", image_data, "image/png")),
+                ("files", ("bad.txt", b"not an image", "text/plain")),
+            ],
+        )
+        self.assertEqual(queued.status_code, 202, queued.text)
+        job_id = queued.json()["job_id"]
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            job = self.request("GET", f"/v1/jobs/{job_id}", headers=self.headers).json()
+            if job["status"] in {"complete", "failed"}:
+                break
+            time.sleep(0.02)
+        self.assertEqual(job["status"], "complete", job)
+        states = [item["state"] for item in job["report"]]
+        self.assertIn("review", states)
+        self.assertIn("rejected", states)
+
+    def test_results_export_has_manual_score_and_provisional_rows(self) -> None:
+        exam_id = self.create_exam()
+        class_id = self.create_class()
+        image_data = self.make_scan()
+        scan = self.request(
+            "POST",
+            "/v1/scans",
+            headers=self.headers,
+            data={"exam_id": exam_id, "class_id": class_id},
+            files={"file": ("scan.png", image_data, "image/png")},
+        ).json()
+        csv_export = self.request("GET", f"/v1/exams/{exam_id}/results?format=csv", headers=self.headers)
+        self.assertEqual(csv_export.status_code, 200)
+        self.assertIn("nota_provisoria".encode(), csv_export.content.lower())
+        self.assertIn(scan["status"].encode(), csv_export.content)
+
+
+if __name__ == "__main__":
+    unittest.main()

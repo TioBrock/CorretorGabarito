@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "corretor-gabarito"
+version = "0.1.0"
+description = "Geração e leitura segura de folhas de resposta OMR."
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "numpy==2.5.5",
+  "opencv-contrib-python-headless==4.14.0.94",
+  "reportlab==5.2.0",
+  "segno==1.6.6",
+  "Pillow==13.0.0",
+  "pypdfium2==5.16.0",
+  "fastapi==0.168.4",
+  "pydantic==2.14.4",
+  "python-multipart==0.0.37",
+  "uvicorn==0.58.0",
+  "openpyxl==3.1.5",
+]
+
+[project.scripts]
+omr-generate = "omr_core.generate:main"
+omr-read = "omr_core.read:main"
+omr-synthetic = "omr_core.synthetic:main"
+omr-api = "omr_api.main:main"
+
+[project.optional-dependencies]
+test = ["httpx2==2.18.1"]
+
+[tool.setuptools.packages.find]
+include = ["omr_core*", "omr_api*"]
+
+[tool.setuptools.package-data]
+omr_core = ["config/*.json"]
+omr_api = ["web/*"]

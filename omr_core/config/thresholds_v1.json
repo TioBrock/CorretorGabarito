@@ -1,0 +1,9 @@
+{
+  "config_version": 1,
+  "calibration_status": "synthetic_only_provisional",
+  "pixels_per_mm": 6.0,
+  "inner_radius_fraction": 0.34,
+  "blank_score_max": 0.13,
+  "marked_score_min": 0.28,
+  "decision_margin_min": 0.15
+}
