@@ -14,7 +14,6 @@ import json
 import os
 from pathlib import Path
 import secrets
-import sqlite3
 import threading
 import time
 from tempfile import SpooledTemporaryFile
@@ -32,8 +31,9 @@ import segno
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from omr_api.batch import MAX_BATCH_BYTES, MAX_BATCH_ITEMS, expand_scan_sources, render_roster_batch, validate_roster
-from omr_api.database import connect, initialize
+from omr_api.database import connect, initialize, resolve_database_url
 from omr_api.schemas import ClassInput, ExamInput, PairingInput, ScanPatch
+from psycopg import IntegrityError, OperationalError
 from omr_core.detect import OMRError, rectify_page
 from omr_core.layout import create_layout
 from omr_core.read import read_array
@@ -79,7 +79,7 @@ def _score(result: dict[str, Any], answer_key: list[str | None], weights: list[f
     return {"value": earned, "max": maximum, "provisional": False}
 
 
-def _student_payload(row: sqlite3.Row | None) -> dict[str, Any] | None:
+def _student_payload(row: dict[str, Any] | None) -> dict[str, Any] | None:
     if row is None:
         return None
     return {
@@ -133,10 +133,10 @@ def _write_overlay(image: np.ndarray, layout: dict[str, Any], result: dict[str, 
     path.write_bytes(encoded.tobytes())
 
 
-def _remove_orphan_overlays(database_path: Path, overlay_dir: Path) -> None:
+def _remove_orphan_overlays(database_url: str, overlay_dir: Path) -> None:
     if not overlay_dir.exists():
         return
-    with connect(database_path) as connection:
+    with connect(database_url) as connection:
         rows = connection.execute("SELECT overlay_path FROM scans WHERE overlay_path IS NOT NULL").fetchall()
     retained = {str(Path(row["overlay_path"]).resolve()) for row in rows}
     for path in overlay_dir.glob("*.png"):
@@ -162,29 +162,31 @@ def _preflight_image(image: np.ndarray, layout: dict[str, Any]) -> dict[str, Any
 
 def create_app(
     *,
-    database_path: Path | None = None,
+    database_url: str | None = None,
     api_key: str | None = None,
     retention_days: int | None = None,
+    data_dir: Path | None = None,
 ) -> FastAPI:
-    db_path = database_path or Path(os.environ.get("OMR_DB_PATH", "data/corretor.sqlite3"))
+    db_url = resolve_database_url(database_url)
     key = api_key if api_key is not None else os.environ.get("OMR_API_KEY")
     retention = retention_days if retention_days is not None else int(os.environ.get("OMR_RETENTION_DAYS", "30"))
     if retention < 0:
         raise ValueError("OMR_RETENTION_DAYS não pode ser negativo.")
-    initialize(db_path, retention)
-    overlay_dir = db_path.parent / "overlays"
-    jobs_dir = db_path.parent / "jobs"
+    initialize(db_url, retention)
+    storage_dir = data_dir or Path(os.environ.get("OMR_DATA_DIR", "data"))
+    overlay_dir = storage_dir / "overlays"
+    jobs_dir = storage_dir / "jobs"
     jobs_dir.mkdir(parents=True, exist_ok=True)
-    _remove_orphan_overlays(db_path, overlay_dir)
-    with connect(db_path) as connection:
+    _remove_orphan_overlays(db_url, overlay_dir)
+    with connect(db_url) as connection:
         interrupted = connection.execute("SELECT id FROM jobs WHERE status IN ('queued', 'running')").fetchall()
         for row in interrupted:
             connection.execute(
-                "UPDATE jobs SET status = 'failed', report_json = ?, finished_at = ? WHERE id = ?",
+                "UPDATE jobs SET status = 'failed', report_json = %s, finished_at = %s WHERE id = %s",
                 (_json([{"code": "server_restarted", "message": "O serviço reiniciou antes do lote terminar."}]), _now(), row["id"]),
             )
     app = FastAPI(title="CorretorGabarito API", version="0.1.0")
-    app.state.database_path = db_path
+    app.state.database_url = db_url
     app.state.api_key = key
     app.state.retention_days = retention
     app.state.overlay_dir = overlay_dir
@@ -209,6 +211,13 @@ def create_app(
             content={"error": {"code": "validation_error", "message": "Os dados enviados são inválidos.", "details": details}},
         )
 
+    @app.exception_handler(OperationalError)
+    async def database_unavailable_handler(_: Request, __: OperationalError) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={"error": {"code": "database_unavailable", "message": "Banco de dados indisponível. Tente novamente em instantes."}},
+        )
+
     async def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
         expected = app.state.api_key
         if not expected:
@@ -225,7 +234,7 @@ def create_app(
                 return {"id": pairing_id, **session}
         raise ApiProblem(410, "pairing_expired", "O pareamento expirou. Gere um QR novo no computador.")
 
-    def exam_layout(exam: sqlite3.Row) -> dict[str, Any]:
+    def exam_layout(exam: dict[str, Any]) -> dict[str, Any]:
         layout = create_layout(
             question_count=exam["question_count"], choice_count=exam["choice_count"], title=exam["title"]
         )
@@ -238,9 +247,9 @@ def create_app(
         values = {key: value for key, value in fields.items() if key in allowed}
         if not values:
             return
-        assignments = ", ".join(f"{key} = ?" for key in values)
-        with connect(app.state.database_path) as connection:
-            connection.execute(f"UPDATE jobs SET {assignments} WHERE id = ?", (*values.values(), job_id))
+        assignments = ", ".join(f"{key} = %s" for key in values)
+        with connect(app.state.database_url) as connection:
+            connection.execute(f"UPDATE jobs SET {assignments} WHERE id = %s", (*values.values(), job_id))
 
     def start_job(job_id: str, target: Any) -> None:
         def run() -> None:
@@ -248,9 +257,9 @@ def create_app(
             try:
                 target()
             except Exception as exc:
-                with connect(app.state.database_path) as connection:
-                    row = connection.execute("SELECT output_path FROM jobs WHERE id = ?", (job_id,)).fetchone()
-                    connection.execute("DELETE FROM sheets WHERE job_id = ?", (job_id,))
+                with connect(app.state.database_url) as connection:
+                    row = connection.execute("SELECT output_path FROM jobs WHERE id = %s", (job_id,)).fetchone()
+                    connection.execute("DELETE FROM sheets WHERE job_id = %s", (job_id,))
                 if row is not None and row["output_path"]:
                     Path(row["output_path"]).unlink(missing_ok=True)
                 update_job(
@@ -282,22 +291,22 @@ def create_app(
     async def create_class(payload: ClassInput) -> dict[str, Any]:
         class_id = str(uuid4())
         try:
-            with connect(app.state.database_path) as connection:
+            with connect(app.state.database_url) as connection:
                 connection.execute(
-                    "INSERT INTO classes(id, name, created_at) VALUES (?, ?, ?)", (class_id, payload.name, _now())
+                    "INSERT INTO classes(id, name, created_at) VALUES (%s, %s, %s)", (class_id, payload.name, _now())
                 )
                 for student in payload.students:
                     connection.execute(
-                        "INSERT INTO students(id, class_id, name, series, call_number, registration) VALUES (?, ?, ?, ?, ?, ?)",
+                        "INSERT INTO students(id, class_id, name, series, call_number, registration) VALUES (%s, %s, %s, %s, %s, %s)",
                         (str(uuid4()), class_id, student.name, student.series or payload.series or payload.name, student.call_number, student.registration),
                     )
-        except sqlite3.IntegrityError as exc:
+        except IntegrityError as exc:
             raise ApiProblem(409, "duplicate_call_number", "A turma contém números de chamada duplicados.") from exc
         return {"id": class_id, "name": payload.name, "student_count": len(payload.students)}
 
     @app.get("/v1/classes", dependencies=[Depends(require_api_key)])
     async def list_classes() -> list[dict[str, Any]]:
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             rows = connection.execute(
                 "SELECT c.id, c.name, c.created_at, COUNT(s.id) AS student_count "
                 "FROM classes c LEFT JOIN students s ON s.class_id = c.id GROUP BY c.id ORDER BY c.created_at DESC"
@@ -306,55 +315,55 @@ def create_app(
 
     @app.get("/v1/classes/{class_id}/students", dependencies=[Depends(require_api_key)])
     async def list_students(class_id: str) -> list[dict[str, Any]]:
-        with connect(app.state.database_path) as connection:
-            class_row = connection.execute("SELECT id FROM classes WHERE id = ?", (class_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            class_row = connection.execute("SELECT id FROM classes WHERE id = %s", (class_id,)).fetchone()
             if class_row is None:
                 raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
             rows = connection.execute(
                 "SELECT id, name, series, call_number, registration FROM students "
-                "WHERE class_id = ? ORDER BY call_number",
+                "WHERE class_id = %s ORDER BY call_number",
                 (class_id,),
             ).fetchall()
         return [dict(row) for row in rows]
 
     @app.get("/v1/classes/{class_id}", dependencies=[Depends(require_api_key)])
     async def get_class(class_id: str) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            class_row = connection.execute("SELECT id, name FROM classes WHERE id = ?", (class_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            class_row = connection.execute("SELECT id, name FROM classes WHERE id = %s", (class_id,)).fetchone()
             if class_row is None:
                 raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
-            rows = connection.execute("SELECT name, series, call_number, registration FROM students WHERE class_id = ? ORDER BY call_number", (class_id,)).fetchall()
+            rows = connection.execute("SELECT name, series, call_number, registration FROM students WHERE class_id = %s ORDER BY call_number", (class_id,)).fetchall()
         return {"id": class_row["id"], "name": class_row["name"], "students": [dict(row) for row in rows]}
 
     @app.put("/v1/classes/{class_id}", dependencies=[Depends(require_api_key)])
     async def update_class(class_id: str, payload: ClassInput) -> dict[str, Any]:
         try:
-            with connect(app.state.database_path) as connection:
-                if connection.execute("SELECT 1 FROM classes WHERE id = ?", (class_id,)).fetchone() is None:
+            with connect(app.state.database_url) as connection:
+                if connection.execute("SELECT 1 FROM classes WHERE id = %s", (class_id,)).fetchone() is None:
                     raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
-                existing = {row["call_number"]: row["id"] for row in connection.execute("SELECT id, call_number FROM students WHERE class_id = ?", (class_id,)).fetchall()}
+                existing = {row["call_number"]: row["id"] for row in connection.execute("SELECT id, call_number FROM students WHERE class_id = %s", (class_id,)).fetchall()}
                 incoming_numbers = {student.call_number for student in payload.students}
                 for number, student_id in existing.items():
                     if number not in incoming_numbers:
-                        connection.execute("DELETE FROM students WHERE id = ?", (student_id,))
-                connection.execute("UPDATE classes SET name = ? WHERE id = ?", (payload.name, class_id))
+                        connection.execute("DELETE FROM students WHERE id = %s", (student_id,))
+                connection.execute("UPDATE classes SET name = %s WHERE id = %s", (payload.name, class_id))
                 for student in payload.students:
                     student_id = existing.get(student.call_number)
                     if student_id:
-                        connection.execute("UPDATE students SET name = ?, series = ?, registration = ? WHERE id = ?", (student.name, student.series or payload.series or payload.name, student.registration, student_id))
+                        connection.execute("UPDATE students SET name = %s, series = %s, registration = %s WHERE id = %s", (student.name, student.series or payload.series or payload.name, student.registration, student_id))
                     else:
-                        connection.execute("INSERT INTO students(id, class_id, name, series, call_number, registration) VALUES (?, ?, ?, ?, ?, ?)", (str(uuid4()), class_id, student.name, student.series or payload.series or payload.name, student.call_number, student.registration))
-        except sqlite3.IntegrityError as exc:
+                        connection.execute("INSERT INTO students(id, class_id, name, series, call_number, registration) VALUES (%s, %s, %s, %s, %s, %s)", (str(uuid4()), class_id, student.name, student.series or payload.series or payload.name, student.call_number, student.registration))
+        except IntegrityError as exc:
             raise ApiProblem(409, "duplicate_call_number", "A turma contém números de chamada duplicados.") from exc
         return {"id": class_id, "name": payload.name, "student_count": len(payload.students)}
 
     @app.delete("/v1/classes/{class_id}", status_code=204, dependencies=[Depends(require_api_key)])
     async def delete_class(class_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             overlays = connection.execute(
-                "SELECT overlay_path FROM scans WHERE class_id = ? AND overlay_path IS NOT NULL", (class_id,)
+                "SELECT overlay_path FROM scans WHERE class_id = %s AND overlay_path IS NOT NULL", (class_id,)
             ).fetchall()
-            cursor = connection.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+            cursor = connection.execute("DELETE FROM classes WHERE id = %s", (class_id,))
         if cursor.rowcount == 0:
             raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
         for overlay in overlays:
@@ -364,10 +373,10 @@ def create_app(
     @app.post("/v1/exams", status_code=201, dependencies=[Depends(require_api_key)])
     async def create_exam(payload: ExamInput) -> dict[str, Any]:
         exam_id = str(uuid4())
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             connection.execute(
                 "INSERT INTO exams(id, title, question_count, choice_count, answer_key_json, weights_json, annulled_policy, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
                 (exam_id, payload.title, payload.questions, payload.choices, _json(payload.answer_key), _json(payload.weights), payload.annulled_policy, _now()),
             )
         return {
@@ -380,7 +389,7 @@ def create_app(
 
     @app.get("/v1/exams", dependencies=[Depends(require_api_key)])
     async def list_exams() -> list[dict[str, Any]]:
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             rows = connection.execute(
                 "SELECT id, title, question_count AS questions, choice_count AS choices, created_at FROM exams ORDER BY created_at DESC"
             ).fetchall()
@@ -388,32 +397,32 @@ def create_app(
 
     @app.get("/v1/exams/{exam_id}", dependencies=[Depends(require_api_key)])
     async def get_exam(exam_id: str) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
         if exam is None:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         return {"id": exam["id"], "title": exam["title"], "questions": exam["question_count"], "choices": exam["choice_count"], "answer_key": json.loads(exam["answer_key_json"]), "weights": json.loads(exam["weights_json"]), "annulled_policy": exam["annulled_policy"]}
 
     @app.put("/v1/exams/{exam_id}", dependencies=[Depends(require_api_key)])
     async def update_exam(exam_id: str, payload: ExamInput) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            cursor = connection.execute("UPDATE exams SET title = ?, question_count = ?, choice_count = ?, answer_key_json = ?, weights_json = ?, annulled_policy = ? WHERE id = ?", (payload.title, payload.questions, payload.choices, _json(payload.answer_key), _json(payload.weights), payload.annulled_policy, exam_id))
-            scans = connection.execute("SELECT id, result_json FROM scans WHERE exam_id = ?", (exam_id,)).fetchall() if cursor.rowcount else []
+        with connect(app.state.database_url) as connection:
+            cursor = connection.execute("UPDATE exams SET title = %s, question_count = %s, choice_count = %s, answer_key_json = %s, weights_json = %s, annulled_policy = %s WHERE id = %s", (payload.title, payload.questions, payload.choices, _json(payload.answer_key), _json(payload.weights), payload.annulled_policy, exam_id))
+            scans = connection.execute("SELECT id, result_json FROM scans WHERE exam_id = %s", (exam_id,)).fetchall() if cursor.rowcount else []
         if cursor.rowcount == 0:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         for scan in scans:
             result = _scan_result(scan["result_json"])
             if result.get("status") == "reviewed" and len(result.get("answers", [])) == payload.questions:
                 result["score"] = _score(result, payload.answer_key, payload.weights or [], manual=True, annulled_policy=payload.annulled_policy)
-                with connect(app.state.database_path) as connection:
-                    connection.execute("UPDATE scans SET result_json = ? WHERE id = ?", (_json(result), scan["id"]))
+                with connect(app.state.database_url) as connection:
+                    connection.execute("UPDATE scans SET result_json = %s WHERE id = %s", (_json(result), scan["id"]))
         return {"id": exam_id, "title": payload.title, "questions": payload.questions, "choices": payload.choices}
 
     @app.delete("/v1/exams/{exam_id}", status_code=204, dependencies=[Depends(require_api_key)])
     async def delete_exam(exam_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
-            overlays = connection.execute("SELECT overlay_path FROM scans WHERE exam_id = ? AND overlay_path IS NOT NULL", (exam_id,)).fetchall()
-            cursor = connection.execute("DELETE FROM exams WHERE id = ?", (exam_id,))
+        with connect(app.state.database_url) as connection:
+            overlays = connection.execute("SELECT overlay_path FROM scans WHERE exam_id = %s AND overlay_path IS NOT NULL", (exam_id,)).fetchall()
+            cursor = connection.execute("DELETE FROM exams WHERE id = %s", (exam_id,))
         if cursor.rowcount == 0:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         for overlay in overlays:
@@ -430,8 +439,8 @@ def create_app(
             raise ApiProblem(422, "invalid_copy_count", "Use 1, 2, 4, 6, 8 ou 12 cópias por A4.")
         if copies_per_a4 > 1 and (print_size != "A4" or format != "pdf"):
             raise ApiProblem(422, "invalid_copy_profile", "A repetição por folha exige PDF em tamanho A4.")
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
         if exam is None:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         layout = exam_layout(exam)
@@ -482,12 +491,12 @@ def create_app(
             except ValueError as exc:
                 raise ApiProblem(422, "invalid_roster", str(exc)) from exc
         else:
-            with connect(app.state.database_path) as connection:
-                class_row = connection.execute("SELECT id, name FROM classes WHERE id = ?", (class_id,)).fetchone()
+            with connect(app.state.database_url) as connection:
+                class_row = connection.execute("SELECT id, name FROM classes WHERE id = %s", (class_id,)).fetchone()
                 if class_row is None:
                     raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
                 students = connection.execute(
-                    "SELECT id, name, series, call_number, registration FROM students WHERE class_id = ? ORDER BY call_number",
+                    "SELECT id, name, series, call_number, registration FROM students WHERE class_id = %s ORDER BY call_number",
                     (class_id,),
                 ).fetchall()
             parsed = {
@@ -498,8 +507,8 @@ def create_app(
                     for index, student in enumerate(students, start=1)
                 ],
             }
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
             if exam is None:
                 raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
             job_id = str(uuid4())
@@ -513,8 +522,8 @@ def create_app(
             for row in parsed["valid"]:
                 matches = connection.execute(
                     "SELECT c.id AS class_id, s.id AS student_id, s.name FROM classes c "
-                    "JOIN students s ON s.class_id = c.id WHERE lower(c.name) = lower(?) "
-                    "AND lower(s.series) = lower(?) AND s.call_number = ?",
+                    "JOIN students s ON s.class_id = c.id WHERE lower(c.name) = lower(%s) "
+                    "AND lower(s.series) = lower(%s) AND s.call_number = %s",
                     (row["class_name"], row["series"], row["call_number"]),
                 ).fetchall()
                 if not matches:
@@ -527,7 +536,7 @@ def create_app(
                     continue
                 student = matching_names[0]
                 existing_sheet = connection.execute(
-                    "SELECT id FROM sheets WHERE exam_id = ? AND student_id = ?", (exam_id, student["student_id"])
+                    "SELECT id FROM sheets WHERE exam_id = %s AND student_id = %s", (exam_id, student["student_id"])
                 ).fetchone()
                 if existing_sheet:
                     errors.append({"row": row["row"], "code": "duplicate_sheet", "message": "Já existe uma folha individual desta avaliação para o aluno."})
@@ -546,13 +555,13 @@ def create_app(
             ]
             connection.execute(
                 "INSERT INTO jobs(id, kind, status, progress, total, report_json, output_path, created_at) "
-                "VALUES (?, 'sheet_batch', 'queued', 0, ?, ?, ?, ?)",
+                "VALUES (%s, 'sheet_batch', 'queued', 0, %s, %s, %s, %s)",
                 (job_id, len(matched_rows), _json(job_report), str(output_path), now),
             )
             for row in matched_rows:
                 connection.execute(
                     "INSERT INTO sheets(id, exam_id, class_id, student_id, layout_id, job_id, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s)",
                     (row["sheet_id"], exam_id, row["class_id"], row["student_id"], f"omr-a4-v3-q{exam['question_count']}-c{exam['choice_count']}", job_id, now),
                 )
 
@@ -588,17 +597,17 @@ def create_app(
         if len(data) > MAX_UPLOAD_BYTES:
             raise ApiProblem(413, "file_too_large", "A captura excede o limite de 20 MB.")
         image = _decode_image(data)
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
         if exam is None:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         return _preflight_image(image, exam_layout(exam))
 
     @app.post("/v1/pairings", dependencies=[Depends(require_api_key)])
     async def create_pairing(payload: PairingInput) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT id FROM exams WHERE id = ?", (payload.exam_id,)).fetchone()
-            class_row = connection.execute("SELECT id FROM classes WHERE id = ?", (payload.class_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT id FROM exams WHERE id = %s", (payload.exam_id,)).fetchone()
+            class_row = connection.execute("SELECT id FROM classes WHERE id = %s", (payload.class_id,)).fetchone()
         if exam is None:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         if class_row is None:
@@ -629,9 +638,9 @@ def create_app(
         if session is None or session["expires_at"] <= time.time():
             app.state.pairings.pop(pairing_id, None)
             raise ApiProblem(410, "pairing_expired", "O pareamento expirou. Gere um QR novo no computador.")
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             records = [
-                connection.execute("SELECT result_json, created_at, overlay_path FROM scans WHERE id = ?", (scan_id,)).fetchone()
+                connection.execute("SELECT result_json, created_at, overlay_path FROM scans WHERE id = %s", (scan_id,)).fetchone()
                 for scan_id in session["scans"]
             ]
         scans = []
@@ -647,8 +656,8 @@ def create_app(
         if len(data) > MAX_UPLOAD_BYTES:
             raise ApiProblem(413, "file_too_large", "A captura excede o limite de 20 MB.")
         image = _decode_image(data)
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (session["exam_id"],)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (session["exam_id"],)).fetchone()
         if exam is None:
             raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
         return _preflight_image(image, exam_layout(exam))
@@ -681,15 +690,15 @@ def create_app(
             raise ApiProblem(413, "file_too_large", "O arquivo excede o limite de 20 MB.")
         image = _decode_image(data)
         file_hash = sha256(data).hexdigest()
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
             if exam is None:
                 raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
-            class_row = connection.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
+            class_row = connection.execute("SELECT * FROM classes WHERE id = %s", (class_id,)).fetchone()
             if class_row is None:
                 raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
             duplicate = connection.execute(
-                "SELECT id FROM scans WHERE exam_id = ? AND class_id = ? AND sha256 = ?", (exam_id, class_id, file_hash)
+                "SELECT id FROM scans WHERE exam_id = %s AND class_id = %s AND sha256 = %s", (exam_id, class_id, file_hash)
             ).fetchone()
             if duplicate:
                 raise ApiProblem(409, "duplicate_scan", "Esta imagem já foi enviada para a avaliação e turma selecionadas.")
@@ -718,7 +727,7 @@ def create_app(
             if sheet_id is not None:
                 sheet_row = connection.execute(
                     "SELECT sh.id, sh.exam_id, sh.class_id, sh.student_id, s.call_number "
-                    "FROM sheets sh JOIN students s ON s.id = sh.student_id WHERE sh.id = ?",
+                    "FROM sheets sh JOIN students s ON s.id = sh.student_id WHERE sh.id = %s",
                     (sheet_id,),
                 ).fetchone()
                 if sheet_row is None:
@@ -734,7 +743,7 @@ def create_app(
             if result["attendance"]["value"] is not None and not qr_attendance_mismatch:
                 student_row = connection.execute(
                     "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id "
-                    "WHERE s.class_id = ? AND s.call_number = ?",
+                    "WHERE s.class_id = %s AND s.call_number = %s",
                     (class_id, result["attendance"]["value"]),
                 ).fetchone()
             if student_row is None:
@@ -742,7 +751,7 @@ def create_app(
                 result["status"] = "needs_review"
             else:
                 duplicate_student = connection.execute(
-                    "SELECT id FROM scans WHERE exam_id = ? AND class_id = ? AND student_id = ?",
+                    "SELECT id FROM scans WHERE exam_id = %s AND class_id = %s AND student_id = %s",
                     (exam_id, class_id, student_row["id"]),
                 ).fetchone()
                 if duplicate_student:
@@ -764,7 +773,7 @@ def create_app(
             result["overlay_url"] = f"/v1/scans/{scan_id}/overlay"
             connection.execute(
                 "INSERT INTO scans(id, exam_id, class_id, student_id, sheet_id, sha256, overlay_path, original_result_json, result_json, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 (scan_id, exam_id, class_id, student["id"] if student else None, sheet_row["id"] if sheet_row else None, file_hash, str(overlay_path), _json(result), _json(result), now),
             )
         result.update({"id": scan_id, "created_at": now})
@@ -772,8 +781,8 @@ def create_app(
 
     @app.get("/v1/scans/{scan_id}", dependencies=[Depends(require_api_key)])
     async def get_scan(scan_id: str) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT result_json, created_at, overlay_path FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT result_json, created_at, overlay_path FROM scans WHERE id = %s", (scan_id,)).fetchone()
         if row is None:
             raise ApiProblem(404, "scan_not_found", "Leitura não encontrada.")
         return {
@@ -785,8 +794,8 @@ def create_app(
 
     @app.get("/v1/scans/{scan_id}/overlay", dependencies=[Depends(require_api_key)])
     async def get_overlay(scan_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT overlay_path FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT overlay_path FROM scans WHERE id = %s", (scan_id,)).fetchone()
         if row is None:
             raise ApiProblem(404, "scan_not_found", "Leitura não encontrada.")
         path = Path(row["overlay_path"]) if row["overlay_path"] else None
@@ -796,22 +805,22 @@ def create_app(
 
     @app.patch("/v1/scans/{scan_id}", dependencies=[Depends(require_api_key)])
     async def review_scan(scan_id: str, patch: ScanPatch) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            scan = connection.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            scan = connection.execute("SELECT * FROM scans WHERE id = %s", (scan_id,)).fetchone()
             if scan is None:
                 raise ApiProblem(404, "scan_not_found", "Leitura não encontrada.")
-            exam = connection.execute("SELECT * FROM exams WHERE id = ?", (scan["exam_id"],)).fetchone()
+            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (scan["exam_id"],)).fetchone()
             result = _scan_result(scan["result_json"])
             if patch.student_id is not None:
                 student = connection.execute(
                     "SELECT s.*, c.name AS class_name FROM students s JOIN classes c ON c.id = s.class_id "
-                    "WHERE s.id = ? AND s.class_id = ?",
+                    "WHERE s.id = %s AND s.class_id = %s",
                     (patch.student_id, scan["class_id"]),
                 ).fetchone()
                 if student is None:
                     raise ApiProblem(422, "invalid_student", "O aluno selecionado não pertence à turma desta leitura.")
                 duplicate_student = connection.execute(
-                    "SELECT id FROM scans WHERE exam_id = ? AND class_id = ? AND student_id = ? AND id != ?",
+                    "SELECT id FROM scans WHERE exam_id = %s AND class_id = %s AND student_id = %s AND id != %s",
                     (scan["exam_id"], scan["class_id"], patch.student_id, scan_id),
                 ).fetchone()
                 if duplicate_student:
@@ -856,18 +865,18 @@ def create_app(
             result["review_completed_with_ambiguous"] = bool(manual and patch.complete_with_ambiguous)
             now = _now()
             connection.execute(
-                "UPDATE scans SET student_id = ?, result_json = ?, reviewed_at = ? WHERE id = ?",
+                "UPDATE scans SET student_id = %s, result_json = %s, reviewed_at = %s WHERE id = %s",
                 (result["student"]["id"] if result.get("student") else None, _json(result), now if manual else None, scan_id),
             )
         return {"id": scan_id, **result}
 
     @app.delete("/v1/scans/{scan_id}", status_code=204, dependencies=[Depends(require_api_key)])
     async def delete_scan(scan_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT overlay_path FROM scans WHERE id = ?", (scan_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT overlay_path FROM scans WHERE id = %s", (scan_id,)).fetchone()
             if row is None:
                 raise ApiProblem(404, "scan_not_found", "Leitura não encontrada.")
-            cursor = connection.execute("DELETE FROM scans WHERE id = ?", (scan_id,))
+            cursor = connection.execute("DELETE FROM scans WHERE id = %s", (scan_id,))
         if cursor.rowcount == 0:
             raise ApiProblem(404, "scan_not_found", "Leitura não encontrada.")
         if row["overlay_path"]:
@@ -882,10 +891,10 @@ def create_app(
     ) -> dict[str, Any]:
         if not files or len(files) > MAX_BATCH_ITEMS:
             raise ApiProblem(413, "batch_file_count", f"Envie entre 1 e {MAX_BATCH_ITEMS} arquivos.")
-        with connect(app.state.database_path) as connection:
-            if connection.execute("SELECT 1 FROM exams WHERE id = ?", (exam_id,)).fetchone() is None:
+        with connect(app.state.database_url) as connection:
+            if connection.execute("SELECT 1 FROM exams WHERE id = %s", (exam_id,)).fetchone() is None:
                 raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
-            if connection.execute("SELECT 1 FROM classes WHERE id = ?", (class_id,)).fetchone() is None:
+            if connection.execute("SELECT 1 FROM classes WHERE id = %s", (class_id,)).fetchone() is None:
                 raise ApiProblem(404, "class_not_found", "Turma não encontrada.")
         sources = []
         total_bytes = 0
@@ -901,10 +910,10 @@ def create_app(
         output_dir = app.state.jobs_dir / job_id
         output_dir.mkdir(parents=True, exist_ok=True)
         output_path = output_dir / "relatorio.json"
-        with connect(app.state.database_path) as connection:
+        with connect(app.state.database_url) as connection:
             connection.execute(
                 "INSERT INTO jobs(id, kind, status, progress, total, report_json, output_path, created_at) "
-                "VALUES (?, 'scan_batch', 'queued', 0, 0, '[]', ?, ?)",
+                "VALUES (%s, 'scan_batch', 'queued', 0, 0, '[]', %s, %s)",
                 (job_id, str(output_path), created_at),
             )
 
@@ -961,8 +970,8 @@ def create_app(
 
     @app.get("/v1/jobs/{job_id}", dependencies=[Depends(require_api_key)])
     async def get_job(job_id: str) -> dict[str, Any]:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT * FROM jobs WHERE id = %s", (job_id,)).fetchone()
         if row is None:
             raise ApiProblem(404, "job_not_found", "Lote não encontrado.")
         output_path = Path(row["output_path"]) if row["output_path"] else None
@@ -980,8 +989,8 @@ def create_app(
 
     @app.get("/v1/jobs/{job_id}/download", dependencies=[Depends(require_api_key)])
     async def download_job(job_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT output_path FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT output_path FROM jobs WHERE id = %s", (job_id,)).fetchone()
         if row is None:
             raise ApiProblem(404, "job_not_found", "Lote não encontrado.")
         path = Path(row["output_path"]) if row["output_path"] else None
@@ -992,12 +1001,12 @@ def create_app(
 
     @app.delete("/v1/jobs/{job_id}", status_code=204, dependencies=[Depends(require_api_key)])
     async def delete_job(job_id: str) -> Response:
-        with connect(app.state.database_path) as connection:
-            row = connection.execute("SELECT output_path FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            row = connection.execute("SELECT output_path FROM jobs WHERE id = %s", (job_id,)).fetchone()
             if row is None:
                 raise ApiProblem(404, "job_not_found", "Lote não encontrado.")
-            connection.execute("DELETE FROM sheets WHERE job_id = ?", (job_id,))
-            connection.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+            connection.execute("DELETE FROM sheets WHERE job_id = %s", (job_id,))
+            connection.execute("DELETE FROM jobs WHERE id = %s", (job_id,))
         if row["output_path"]:
             path = Path(row["output_path"])
             path.unlink(missing_ok=True)
@@ -1008,14 +1017,14 @@ def create_app(
     async def export_results(exam_id: str, format: str = "json") -> Response:
         if format not in {"json", "csv", "pdf"}:
             raise ApiProblem(422, "invalid_format", "O formato deve ser json, csv ou pdf.")
-        with connect(app.state.database_path) as connection:
-            exam = connection.execute("SELECT title, question_count, answer_key_json FROM exams WHERE id = ?", (exam_id,)).fetchone()
+        with connect(app.state.database_url) as connection:
+            exam = connection.execute("SELECT title, question_count, answer_key_json FROM exams WHERE id = %s", (exam_id,)).fetchone()
             if exam is None:
                 raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
             rows = connection.execute(
                 "SELECT sc.id, sc.result_json, sc.created_at, s.name, s.series, c.name AS class_name, s.call_number "
                 "FROM scans sc LEFT JOIN students s ON s.id = sc.student_id "
-                "LEFT JOIN classes c ON c.id = sc.class_id WHERE sc.exam_id = ? ORDER BY c.name, s.call_number, sc.created_at",
+                "LEFT JOIN classes c ON c.id = sc.class_id WHERE sc.exam_id = %s ORDER BY c.name, s.call_number, sc.created_at",
                 (exam_id,),
             ).fetchall()
         results = []
@@ -1033,8 +1042,8 @@ def create_app(
                 }
             )
         if format == "json":
-            with connect(app.state.database_path) as connection:
-                exam_rules = connection.execute("SELECT answer_key_json, annulled_policy FROM exams WHERE id = ?", (exam_id,)).fetchone()
+            with connect(app.state.database_url) as connection:
+                exam_rules = connection.execute("SELECT answer_key_json, annulled_policy FROM exams WHERE id = %s", (exam_id,)).fetchone()
             return Response(content=_json({"exam_id": exam_id, "questions": exam["question_count"], "answer_key": json.loads(exam_rules["answer_key_json"]), "annulled_policy": exam_rules["annulled_policy"], "results": results}), media_type="application/json")
         if format == "pdf":
             from reportlab.lib.pagesizes import A4

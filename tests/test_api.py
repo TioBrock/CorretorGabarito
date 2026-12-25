@@ -1,31 +1,54 @@
 from __future__ import annotations
 
 import asyncio
-from io import BytesIO
+import os
 import tempfile
 import time
 import unittest
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit, urlunsplit
+from uuid import uuid4
 
 import cv2
 import httpx2
+from psycopg import connect as pg_connect
 
 from omr_api.app import create_app
+from omr_api.database import normalize_database_url
 from omr_core.layout import create_layout
 from omr_core.render import render_pdf
 from omr_core.synthetic import render_synthetic
 
+_RAW_TEST_DATABASE_URL = os.environ.get("OMR_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL_TEST")
+TEST_DATABASE_URL = normalize_database_url(_RAW_TEST_DATABASE_URL) if _RAW_TEST_DATABASE_URL else None
 
+
+def _database_url_for_schema(base_url: str, schema: str) -> str:
+    parts = urlsplit(base_url)
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "options"]
+    query.append(("options", f"-csearch_path={schema}"))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
+
+
+@unittest.skipUnless(TEST_DATABASE_URL, "Defina OMR_TEST_DATABASE_URL (PostgreSQL/Neon de teste) para rodar os testes da API.")
 class ApiTests(unittest.TestCase):
     def setUp(self) -> None:
+        assert TEST_DATABASE_URL is not None
+        self.schema = f"omr_test_{uuid4().hex}"
+        with pg_connect(TEST_DATABASE_URL, autocommit=True) as admin:
+            admin.execute(f'CREATE SCHEMA "{self.schema}"')
+        self.database_url = _database_url_for_schema(TEST_DATABASE_URL, self.schema)
         self.tempdir = tempfile.TemporaryDirectory()
         self.root = Path(self.tempdir.name)
-        self.app = create_app(database_path=self.root / "api.sqlite3", api_key="test-key")
+        self.app = create_app(database_url=self.database_url, api_key="test-key", data_dir=self.root)
         self.headers = {"X-API-Key": "test-key"}
 
     def tearDown(self) -> None:
-        self.tempdir.cleanup()
+        try:
+            with pg_connect(TEST_DATABASE_URL, autocommit=True) as admin:
+                admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
+        finally:
+            self.tempdir.cleanup()
 
     def request(self, method: str, url: str, **kwargs: object) -> httpx2.Response:
         async def send() -> httpx2.Response:
