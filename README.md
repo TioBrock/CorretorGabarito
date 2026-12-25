@@ -11,18 +11,27 @@ A leitura automática segue bloqueada para correção definitiva até a calibra�
 ## Arquitetura
 
 - **`omr_core/` (Principal):** Motor de processamento OMR — geração de modelos PDF/PNG com marcadores ArUco e QR, detecção, retificação de imagem, leitura de bolhas e classificação de estados (`marcada`, `branco`, `multipla`, `duvidosa`).
-- **`omr_api/` (Principal):** API REST em FastAPI que expõe o motor de leitura, cadastro de avaliações/turmas, processamento em lote e exportação de resultados.
+- **`omr_api/` (Principal):** API REST em FastAPI que expõe o motor de leitura, cadastro de avaliações/turmas, processamento em lote e exportação de resultados. Os dados ficam em PostgreSQL (Neon).
 - **`omr_api/web/` (Secundário):** Interface web auxiliar apenas para testes rápidos e visualização do fluxo.
 
 ## Instalação
 
-Requer Python 3.14. As dependências de desenho, visão computacional e API estão fixadas em `pyproject.toml`.
+Requer Python 3.14. As dependências de desenho, visão computacional, API e banco estão fixadas em `pyproject.toml`.
 
 ```bash
 python3.14 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[test]'
 ```
+
+Crie o banco PostgreSQL no [Neon](https://neon.tech), copie a connection string do painel e configure o `.env` na raiz do projeto:
+
+```bash
+cp .env.example .env
+# Edite OMR_API_KEY e OMR_DATABASE_URL (a URL do Neon já inclui sslmode=require).
+```
+
+O `.env` é carregado automaticamente na inicialização. Use um projeto/banco dedicado ao CorretorGabarito no Neon. As tabelas são criadas na primeira execução (`CREATE TABLE IF NOT EXISTS`); bancos SQLite existentes não são migrados automaticamente. Para produção, prefira a connection string com pooling do Neon (`-pooler` no host).
 
 ## Gerar modelos
 
@@ -42,10 +51,11 @@ O perfil de doze cópias organiza as folhas em uma grade 3 × 4. Cada folha fica
 
 ## API e interface
 
-Defina uma chave antes de iniciar o serviço:
+Defina a chave e a URL do PostgreSQL/Neon antes de iniciar o serviço (ou use o `.env`):
 
 ```bash
 export OMR_API_KEY='troque-por-uma-chave-local'
+export OMR_DATABASE_URL='postgresql://usuario:senha@ep-exemplo-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require'
 omr-api
 ```
 
@@ -63,12 +73,15 @@ Veja rotas, variáveis, limites e retenção em [`docs/api-local.md`](docs/api-l
 
 O leitor exige os quatro marcadores, corrige orientação EXIF, retifica a página para as coordenadas do JSON e mede o escurecimento nas bolhas. Pode marcar cada resposta como `marcada`, `branco`, `multipla` ou `duvidosa`; marcas ambíguas não recebem alternativa. Os limiares em `omr_core/config/thresholds_v1.json` ainda são provisórios e derivados apenas de imagens sintéticas. Assim, toda leitura começa como `needs_review`, a nota automática fica vazia e a API não confirma acertos.
 
-A interface mostra a imagem enviada e permite selecionar o aluno e confirmar cada resposta manualmente. Só depois de confirmar o modelo e a lista completa de questões é calculada uma nota, identificada como revisão manual. O arquivo enviado não é guardado; o banco guarda a leitura inicial e a versão revisada, e o servidor guarda uma imagem retificada de auditoria, que pode conter os dados manuscritos da folha. A imagem de auditoria é removida junto com a leitura ou pela política de retenção.
+A interface mostra a imagem enviada e permite selecionar o aluno e confirmar cada resposta manualmente. Só depois de confirmar o modelo e a lista completa de questões é calculada uma nota, identificada como revisão manual. O arquivo enviado não é guardado; o PostgreSQL guarda a leitura inicial e a versão revisada, e o servidor guarda localmente (`OMR_DATA_DIR`) uma imagem retificada de auditoria, que pode conter os dados manuscritos da folha. A imagem de auditoria é removida junto com a leitura ou pela política de retenção.
 
 ## Testes e calibração
 
+O banco deve ser PostgreSQL. Os testes unitários rodam sem banco; os testes da API criam um schema temporário isolado e o removem ao final, então precisam de uma URL de teste separada (nunca aponte para o banco de produção):
+
 ```bash
+export OMR_TEST_DATABASE_URL='postgresql://usuario:senha@host.neon.tech/neondb?sslmode=require'
 python -m unittest discover -s tests -v
 ```
 
-Os testes automatizados verificam leitura sintética, perspectiva, estados ambíguos, escalas e rotas da API. Eles não medem precisão em papel. O roteiro [`docs/roteiro-coleta.md`](docs/roteiro-coleta.md) descreve como coletar imagens sem dados reais de alunos e separar calibração de validação. Até essa coleta existir, não há taxa de acerto real declarada.
+Sem `OMR_TEST_DATABASE_URL` (ou `DATABASE_URL_TEST`), os testes da API são ignorados e os demais continuam rodando. Os testes automatizados verificam leitura sintética, perspectiva, estados ambíguos, escalas e rotas da API. Eles não medem precisão em papel. O roteiro [`docs/roteiro-coleta.md`](docs/roteiro-coleta.md) descreve como coletar imagens sem dados reais de alunos e separar calibração de validação. Até essa coleta existir, não há taxa de acerto real declarada.

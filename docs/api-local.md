@@ -42,17 +42,27 @@ O formato `pdf` produz um único PDF com uma folha por página; `pdf_zip` produz
 
 Para leitura em lote, envie de 1 a 100 arquivos e no máximo 100 MB somados. ZIPs podem conter até 100 itens; o limite total é 100 páginas e 100 MB depois da expansão. Cada página PDF é renderizada a 200 dpi para leitura. Formatos aceitos: JPG, PNG, PDF e ZIP. O trabalho continua página a página mesmo se um arquivo ou uma página falhar; cada ocorrência fica no relatório JSON. Arquivos individuais e página renderizada também precisam respeitar o limite de 40 megapixels. Leituras concluídas continuam em `needs_review` até conferência humana, conforme o fluxo normal.
 
+## Banco de dados (PostgreSQL / Neon)
+
+O serviço usa PostgreSQL como fonte de verdade. No Neon, crie o projeto/banco, copie a connection string do painel e configure `OMR_DATABASE_URL` (ou `DATABASE_URL`). O `.env` da raiz é carregado automaticamente; variáveis já exportadas no ambiente têm prioridade. `postgres://`, `postgresql://` e `postgresql+psycopg://` são aceitas e normalizadas para `postgresql://`; para hosts remotos, `sslmode=require` é adicionado quando ausente. A URL nunca deve ser commitada.
+
+Na primeira inicialização, o serviço cria as tabelas `classes`, `students`, `exams`, `jobs`, `sheets` e `scans` no schema padrão (`public`) e aplica a retenção. Não há etapa manual de migração para um banco vazio. Dados de uma instalação SQLite antiga não são importados automaticamente.
+
+Se o banco ficar indisponível, as rotas respondem `503` com `{ "error": { "code": "database_unavailable", ... } }`.
+
 ## Armazenamento e configuração
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
 | `OMR_API_KEY` | sem padrão | Obrigatória para endpoints protegidos. |
-| `OMR_DB_PATH` | `data/corretor.sqlite3` | Caminho do banco SQLite. |
+| `OMR_DATABASE_URL` | sem padrão | URL PostgreSQL (Neon). Alternativa: `DATABASE_URL`. Obrigatória para iniciar a API. |
+| `OMR_DATA_DIR` | `data` | Diretório local para imagens de auditoria (`overlays/`) e arquivos gerados por lotes (`jobs/`). |
 | `OMR_RETENTION_DAYS` | `30` | Remove leituras mais antigas na inicialização; `0` desativa a limpeza automática. |
 | `OMR_HOST` | `127.0.0.1` | Endereço de escuta. Use `0.0.0.0` apenas para permitir acesso pela rede local. |
 | `OMR_PORT` | `8000` | Porta HTTP/HTTPS. |
 | `OMR_TLS_CERTFILE` | vazio | Certificado TLS; configure junto com a chave. |
 | `OMR_TLS_KEYFILE` | vazio | Chave privada TLS; mantenha o arquivo protegido. |
+| `OMR_TEST_DATABASE_URL` | sem padrão | Somente testes: URL de um PostgreSQL/Neon de teste; os testes da API criam um schema temporário e o removem. Alternativa: `DATABASE_URL_TEST`. |
 
 Envios individuais maiores que 20 MB e imagens acima de 40 megapixels são rejeitados. O serviço aceita JPEG e PNG, corrige a orientação EXIF e detecta reenvio do mesmo arquivo ou uma segunda folha atribuída ao mesmo aluno na mesma avaliação. O hash fica salvo. O original não fica no servidor; a sobreposição retificada é armazenada e removida junto ao registro ou pela retenção. O QR de modelo contém o identificador da avaliação e do layout, sem dados pessoais. Nas folhas de lote, o QR também carrega um identificador aleatório da folha, sem nome ou chamada; esse identificador associa a leitura ao aluno cadastrado. Sem QR legível, a pessoa precisa confirmar o modelo na revisão manual; QR de outra avaliação/layout é recusado.
 
