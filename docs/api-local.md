@@ -16,7 +16,8 @@ A interface web e a API são servidas na mesma origem. Exceto `GET /v1/health`, 
 | `DELETE /v1/exams/{id}` | Exclui a avaliação, folhas individuais e leituras associadas. |
 | `GET /v1/exams/{id}/template?format=pdf&print_size=A4&copies_per_a4=12` | Baixa o modelo PDF/PNG em A4, A5, A6 ou A7; `copies_per_a4` aceita 1, 2, 4, 6, 8 ou 12 em PDF A4. O perfil 12-up usa grade 3 × 4. |
 | `POST /v1/exams/{id}/sheets/batch` | Envia CSV/XLSX e cria folhas individuais identificadas por QR, como tarefa em segundo plano. |
-| `POST /v1/preflight` | Analisa uma miniatura da câmera e informa marcadores e nitidez para orientar a captura. |
+| `POST /v1/preflight` | Analisa uma miniatura da câmera e informa marcadores e nitidez para orientar a captura. Aceita `questions`/`choices` sem consultar o banco ou `exam_id` para compatibilidade com o cadastro. |
+| `POST /v1/read` | Lê uma folha JPG/PNG sem gravar nada: recebe `file`, `questions`, `choices`, `title?`, `answer_key?` (JSON ou alternativas separadas por vírgula) e `include_overlay?`, devolve respostas, chamada, QR, qualidade, avisos e, com gabarito, acertos provisórios. Não consulta nem grava no banco. |
 | `POST /v1/pairings` | Cria pareamento temporário do celular com avaliação e turma selecionadas. |
 | `GET /v1/pairings/{id}` | Consulta capturas recebidas no pareamento (somente computador autenticado). |
 | `POST /v1/pairings/join/{token}/preflight` | Prévia do celular autorizada pelo token temporário do QR. |
@@ -32,7 +33,7 @@ A interface web e a API são servidas na mesma origem. Exceto `GET /v1/health`, 
 | `PATCH /v1/scans/{id}` | Confirma `student_id` e todas as respostas para calcular a nota manual. |
 | `DELETE /v1/scans/{id}` | Apaga resultado da leitura. |
 
-Os erros usam `{ "error": { "code", "message", "details" } }`. Limites de avaliação: 1 a 100 questões e 2 a 5 alternativas. O gabarito precisa ter uma entrada por questão; `null` representa anulada. Cada linha de turma exige nome, série e chamada única entre 0 e 99.
+Os erros usam `{ "error": { "code", "message", "details" } }`. As rotas `POST /v1/preflight` (com `questions`/`choices`) e `POST /v1/read` são sem estado: não exigem avaliação cadastrada, não consultam o banco e não persistem a imagem nem o resultado. O QR é devolvido como lido; divergência de `layout_id` gera o aviso `qr_layout_mismatch` sem recusar a leitura. Limites de avaliação: 1 a 100 questões e 2 a 5 alternativas. O gabarito precisa ter uma entrada por questão; `null` representa anulada. Cada linha de turma exige nome, série e chamada única entre 0 e 99.
 
 ## Geração e leitura em lote
 
