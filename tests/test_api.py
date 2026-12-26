@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import os
 import tempfile
 import time
@@ -327,6 +328,153 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(csv_export.status_code, 200)
         self.assertIn("nota_provisoria".encode(), csv_export.content.lower())
         self.assertIn(scan["status"].encode(), csv_export.content)
+
+    def test_stateless_read_returns_answers_without_persisting(self) -> None:
+        image_data = self.make_scan()
+        response = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(result["attendance"]["value"], 42)
+        self.assertEqual(result["status"], "needs_review")
+        self.assertIn("thresholds_not_calibrated", result["review_reasons"])
+        self.assertEqual([answer["choice"] for answer in result["answers"]], ["B", "D", None])
+        self.assertEqual(result["qr"]["state"], "read")
+        self.assertNotIn("score", result)
+        self.assertNotIn("correct_count", result)
+        self.assertNotIn("overlay_png_base64", result)
+        with pg_connect(self.database_url) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM scans").fetchone()[0], 0)
+
+    def test_stateless_read_scores_only_when_answer_key_is_sent(self) -> None:
+        image_data = self.make_scan()
+        files = {"file": ("scan.png", image_data, "image/png")}
+        scored = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5", "answer_key": "B,D,C"},
+            files=files,
+        )
+        self.assertEqual(scored.status_code, 200, scored.text)
+        body = scored.json()
+        self.assertEqual(body["score"], {"value": 2.0, "max": 3.0, "provisional": True})
+        self.assertEqual(body["correct_count"], 2)
+
+        annulled = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5", "answer_key": '["B","B",null]', "include_overlay": "true"},
+            files=files,
+        )
+        self.assertEqual(annulled.status_code, 200, annulled.text)
+        annulled_body = annulled.json()
+        self.assertEqual(annulled_body["score"], {"value": 2.0, "max": 3.0, "provisional": True})
+        self.assertEqual(annulled_body["correct_count"], 1)
+        overlay = base64.b64decode(annulled_body["overlay_png_base64"])
+        self.assertTrue(overlay.startswith(b"\x89PNG\r\n\x1a\n"))
+
+    def test_stateless_read_flags_qr_layout_mismatch_and_validates_input(self) -> None:
+        image_data = self.make_scan()
+        mismatch = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "4"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(mismatch.status_code, 200, mismatch.text)
+        self.assertIn("qr_layout_mismatch", mismatch.json()["review_reasons"])
+        self.assertEqual(mismatch.json()["status"], "needs_review")
+
+        bad_key = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5", "answer_key": "A,B"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(bad_key.status_code, 422)
+        self.assertEqual(bad_key.json()["error"]["code"], "invalid_answer_key")
+
+        bad_choice = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5", "answer_key": "A,B,F"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(bad_choice.status_code, 422)
+        self.assertEqual(bad_choice.json()["error"]["code"], "invalid_answer_key")
+
+        bad_layout = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "101", "choices": "5"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(bad_layout.status_code, 422)
+        self.assertEqual(bad_layout.json()["error"]["code"], "invalid_layout")
+
+        bad_image = self.request(
+            "POST",
+            "/v1/read",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5"},
+            files={"file": ("bad.txt", b"not an image", "text/plain")},
+        )
+        self.assertEqual(bad_image.status_code, 415)
+        self.assertEqual(bad_image.json()["error"]["code"], "invalid_image")
+
+        denied = self.request(
+            "POST",
+            "/v1/read",
+            data={"questions": "3", "choices": "5"},
+            files={"file": ("scan.png", image_data, "image/png")},
+        )
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(denied.json()["error"]["code"], "invalid_api_key")
+
+    def test_preflight_supports_stateless_layout_and_legacy_exam_query(self) -> None:
+        image_data = self.make_scan()
+        stateless = self.request(
+            "POST",
+            "/v1/preflight",
+            headers=self.headers,
+            data={"questions": "3", "choices": "5"},
+            files={"file": ("preview.png", image_data, "image/png")},
+        )
+        self.assertEqual(stateless.status_code, 200, stateless.text)
+        body = stateless.json()
+        self.assertEqual(body["markers"], [0, 1, 2, 3])
+        self.assertTrue(body["all_markers_visible"])
+        self.assertIsInstance(body["laplacian_variance"], float)
+
+        missing_layout = self.request(
+            "POST",
+            "/v1/preflight",
+            headers=self.headers,
+            files={"file": ("preview.png", image_data, "image/png")},
+        )
+        self.assertEqual(missing_layout.status_code, 422)
+        self.assertEqual(missing_layout.json()["error"]["code"], "invalid_layout")
+
+        exam_id = self.create_exam()
+        legacy = self.request(
+            "POST",
+            f"/v1/preflight?exam_id={exam_id}",
+            headers=self.headers,
+            files={"file": ("preview.png", image_data, "image/png")},
+        )
+        self.assertEqual(legacy.status_code, 200, legacy.text)
+        self.assertTrue(legacy.json()["all_markers_visible"])
 
 
 if __name__ == "__main__":

@@ -65,6 +65,8 @@ Na seção **Modelos e lotes**, uma planilha CSV/XLSX com cabeçalho `nome,serie
 
 O serviço escuta apenas em localhost por padrão. Para câmera do celular, configure `OMR_HOST=0.0.0.0` e `OMR_PORT` conforme sua rede, mais `OMR_TLS_CERTFILE` e `OMR_TLS_KEYFILE` apontando para certificado e chave confiáveis pelo navegador do celular. O certificado precisa corresponder ao endereço usado pelo celular. A câmera do navegador exige HTTPS em dispositivos remotos. Configure o firewall para permitir apenas a rede local. A interface cria um QR temporário com validade de 10 minutos; o celular usa a mesma avaliação e turma. A prévia guia os quatro marcadores e estabilidade, então captura uma vez e aguarda o comando para preparar a próxima folha. A nitidez indicada é uma heurística de interface, não uma calibração de qualidade.
 
+Para integrações que só precisam ler uma folha sem cadastrar avaliação/turma, a API oferece `POST /v1/preflight` com `questions`/`choices` e `POST /v1/read` com `file`, `questions`, `choices`, `title?` e `answer_key?`. Essas rotas não consultam nem gravam no banco e não salvam a imagem; a resposta traz respostas, chamada, QR, qualidade e avisos de revisão, além de `score` e `correct_count` provisórios quando o gabarito é enviado.
+
 O passo a passo para HTTPS e confiança do certificado está em [`docs/https-local.md`](docs/https-local.md).
 
 Veja rotas, variáveis, limites e retenção em [`docs/api-local.md`](docs/api-local.md).
