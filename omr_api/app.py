@@ -20,37 +20,31 @@ from tempfile import SpooledTemporaryFile
 from typing import Any
 from uuid import uuid4
 
-import cv2
 from fastapi import Depends, FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, ImageOps, UnidentifiedImageError
-import numpy as np
 import segno
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from omr_api.batch import MAX_BATCH_BYTES, MAX_BATCH_ITEMS, expand_scan_sources, render_roster_batch, validate_roster
 from omr_api.database import connect, initialize, resolve_database_url
+from omr_api.problem import ApiProblem
+from omr_api.processing import (
+    MAX_UPLOAD_BYTES,
+    decode_image as _decode_image,
+    load_thresholds,
+    preflight_image as _preflight_image,
+    score_result as _score,
+    write_overlay as _write_overlay,
+)
 from omr_api.schemas import ClassInput, ExamInput, PairingInput, ScanPatch
+from omr_api.stateless_routes import register_stateless_routes, stateless_preflight
 from psycopg import IntegrityError, OperationalError
-from omr_core.detect import OMRError, rectify_page
+from omr_core.detect import OMRError
 from omr_core.layout import create_layout
 from omr_core.read import read_array
 from omr_core.render import render_pdf
-
-
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024
-MAX_IMAGE_PIXELS = 40_000_000
-THRESHOLDS_PATH = Path(__file__).resolve().parent.parent / "omr_core/config/thresholds_v1.json"
-
-
-class ApiProblem(Exception):
-    def __init__(self, status_code: int, code: str, message: str, details: Any = None) -> None:
-        self.status_code = status_code
-        self.code = code
-        self.message = message
-        self.details = details
 
 
 def _now() -> str:
@@ -65,20 +59,6 @@ def _scan_result(data: str) -> dict[str, Any]:
     return json.loads(data)
 
 
-def _score(result: dict[str, Any], answer_key: list[str | None], weights: list[float], *, manual: bool, annulled_policy: str = "credit") -> dict[str, Any]:
-    maximum = sum(weight for key, weight in zip(answer_key, weights, strict=True) if key is not None or annulled_policy == "credit")
-    if not manual:
-        return {"value": None, "max": maximum, "provisional": True}
-    earned = 0.0
-    for answer in result["answers"]:
-        index = int(answer["question"]) - 1
-        if answer_key[index] is None and annulled_policy == "credit":
-            earned += weights[index]
-        elif answer_key[index] is not None and answer.get("choice") == answer_key[index]:
-            earned += weights[index]
-    return {"value": earned, "max": maximum, "provisional": False}
-
-
 def _student_payload(row: dict[str, Any] | None) -> dict[str, Any] | None:
     if row is None:
         return None
@@ -91,48 +71,6 @@ def _student_payload(row: dict[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def _decode_image(data: bytes) -> np.ndarray:
-    try:
-        with Image.open(BytesIO(data)) as source:
-            if source.format not in {"JPEG", "PNG"}:
-                raise ApiProblem(415, "invalid_file_type", "Envie uma imagem JPG ou PNG.")
-            if source.width * source.height > MAX_IMAGE_PIXELS:
-                raise ApiProblem(413, "image_too_large", "A imagem excede o limite de 40 megapixels.")
-            corrected = ImageOps.exif_transpose(source).convert("RGB")
-            return cv2.cvtColor(np.asarray(corrected), cv2.COLOR_RGB2BGR)
-    except ApiProblem:
-        raise
-    except (OSError, UnidentifiedImageError) as exc:
-        raise ApiProblem(415, "invalid_image", "O arquivo enviado não é uma imagem JPG ou PNG válida.") from exc
-
-
-def _write_overlay(image: np.ndarray, layout: dict[str, Any], result: dict[str, Any], cfg: dict[str, Any], path: Path) -> None:
-    rectified = rectify_page(image, layout, float(cfg["pixels_per_mm"])).image
-    overlay = cv2.cvtColor(rectified, cv2.COLOR_GRAY2BGR)
-    ppm = float(cfg["pixels_per_mm"])
-    for answer in result["answers"]:
-        question = layout["questions"][int(answer["question"]) - 1]
-        for bubble in question["bubbles"]:
-            x = round(float(bubble["cx_mm"]) * ppm)
-            y = round(float(bubble["cy_mm"]) * ppm)
-            radius = max(5, round(float(bubble["diameter_mm"]) * ppm / 2) + 2)
-            if answer.get("choice") == bubble["choice"]:
-                color = (30, 150, 40)
-                thickness = 3
-            elif answer["state"] in {"multipla", "duvidosa"} and bubble["choice"] in answer.get("candidates", []):
-                color = (20, 140, 230)
-                thickness = 3
-            else:
-                color = (150, 150, 150)
-                thickness = 1
-            cv2.circle(overlay, (x, y), radius, color, thickness, lineType=cv2.LINE_AA)
-    ok, encoded = cv2.imencode(".png", overlay)
-    if not ok:
-        raise ApiProblem(500, "overlay_failed", "Não foi possível gravar a imagem de auditoria.")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(encoded.tobytes())
-
-
 def _remove_orphan_overlays(database_url: str, overlay_dir: Path) -> None:
     if not overlay_dir.exists():
         return
@@ -142,22 +80,6 @@ def _remove_orphan_overlays(database_url: str, overlay_dir: Path) -> None:
     for path in overlay_dir.glob("*.png"):
         if str(path.resolve()) not in retained:
             path.unlink(missing_ok=True)
-
-
-def _preflight_image(image: np.ndarray, layout: dict[str, Any]) -> dict[str, Any]:
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    detector = cv2.aruco.ArucoDetector(
-        cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), cv2.aruco.DetectorParameters()
-    )
-    _, ids, _ = detector.detectMarkers(gray)
-    visible = sorted(int(value) for value in ids.flatten()) if ids is not None else []
-    expected = sorted(int(marker["marker_id"]) for marker in layout["markers"])
-    return {
-        "markers": visible,
-        "expected_markers": expected,
-        "all_markers_visible": visible == expected,
-        "laplacian_variance": round(float(cv2.Laplacian(gray, cv2.CV_64F).var()), 2),
-    }
 
 
 def create_app(
@@ -192,6 +114,7 @@ def create_app(
     app.state.overlay_dir = overlay_dir
     app.state.jobs_dir = jobs_dir
     app.state.pairings = {}
+    thresholds_config = load_thresholds()
 
     @app.exception_handler(ApiProblem)
     async def api_problem_handler(_: Request, exc: ApiProblem) -> JSONResponse:
@@ -224,6 +147,8 @@ def create_app(
             raise ApiProblem(503, "api_key_not_configured", "Configure OMR_API_KEY antes de usar a API.")
         if x_api_key is None or not hmac.compare_digest(x_api_key, expected):
             raise ApiProblem(401, "invalid_api_key", "Chave de API ausente ou inválida.")
+
+    register_stateless_routes(app, require_api_key=require_api_key, thresholds=thresholds_config)
 
     def active_pairing(token: str) -> dict[str, Any]:
         now = time.time()
@@ -592,16 +517,28 @@ def create_app(
         return {"job_id": job_id, "status": "queued", "rows": parsed["total_rows"], "valid_rows": len(matched_rows), "error_count": len(errors)}
 
     @app.post("/v1/preflight", dependencies=[Depends(require_api_key)])
-    async def desktop_preflight(exam_id: str = Form(...), file: UploadFile = File(...)) -> dict[str, Any]:
+    async def desktop_preflight(
+        request: Request,
+        file: UploadFile = File(...),
+        exam_id: str | None = Form(default=None),
+        questions: int | None = Form(default=None),
+        choices: int | None = Form(default=None),
+        title: str | None = Form(default=None),
+    ) -> dict[str, Any]:
         data = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             raise ApiProblem(413, "file_too_large", "A captura excede o limite de 20 MB.")
-        image = _decode_image(data)
-        with connect(app.state.database_url) as connection:
-            exam = connection.execute("SELECT * FROM exams WHERE id = %s", (exam_id,)).fetchone()
-        if exam is None:
-            raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
-        return _preflight_image(image, exam_layout(exam))
+        legacy_exam_id = exam_id or request.query_params.get("exam_id")
+        if legacy_exam_id:
+            image = _decode_image(data)
+            with connect(app.state.database_url) as connection:
+                exam = connection.execute("SELECT * FROM exams WHERE id = %s", (legacy_exam_id,)).fetchone()
+            if exam is None:
+                raise ApiProblem(404, "exam_not_found", "Avaliação não encontrada.")
+            return _preflight_image(image, exam_layout(exam))
+        if questions is None or choices is None:
+            raise ApiProblem(422, "invalid_layout", "Informe questions e choices para a prévia sem cadastro.")
+        return stateless_preflight(data, questions, choices, title)
 
     @app.post("/v1/pairings", dependencies=[Depends(require_api_key)])
     async def create_pairing(payload: PairingInput) -> dict[str, Any]:
@@ -704,7 +641,7 @@ def create_app(
                 raise ApiProblem(409, "duplicate_scan", "Esta imagem já foi enviada para a avaliação e turma selecionadas.")
 
             layout = exam_layout(exam)
-            thresholds = json.loads(THRESHOLDS_PATH.read_text(encoding="utf-8"))
+            thresholds = thresholds_config
             try:
                 result = read_array(image, layout, thresholds)
             except OMRError as exc:
